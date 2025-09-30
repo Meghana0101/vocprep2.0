@@ -5,7 +5,24 @@ import { db } from "@/firebase/admin";
 import { getRandomInterviewCover } from "@/lib/utils";
 
 export async function POST(request: Request) {
-  const { type, role, level, techstack, amount, userid } = await request.json();
+  const requestBody = await request.json();
+  console.log("Received webhook data:", requestBody);
+
+  // Extract userid from different possible locations
+  const userid = requestBody.userid || 
+                 requestBody.userId || 
+                 requestBody.user?.id || 
+                 requestBody.variables?.userid ||
+                 requestBody.variables?.userId;
+
+  const { type, role, level, techstack, amount } = requestBody;
+
+  console.log("Extracted userid:", userid);
+
+  if (!userid) {
+    console.error("No userid found in request");
+    return Response.json({ success: false, error: "Missing userid" }, { status: 400 });
+  }
 
   try {
     const { text: questions } = await generateText({
@@ -37,9 +54,10 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    await db.collection("interviews").add(interview);
+    const docRef = await db.collection("interviews").add(interview);
+    console.log("Interview saved to Firebase with ID:", docRef.id);
 
-    return Response.json({ success: true }, { status: 200 });
+    return Response.json({ success: true, interviewId: docRef.id }, { status: 200 });
   } catch (error) {
     console.error("Error:", error);
     return Response.json({ success: false, error: error }, { status: 500 });
