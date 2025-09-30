@@ -1,7 +1,5 @@
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
-import { serverTimestamp } from "firebase/firestore";
-
 
 import { db } from "@/firebase/admin";
 import { getRandomInterviewCover } from "@/lib/utils";
@@ -36,7 +34,7 @@ export async function POST(request: Request) {
       userId: userid,
       finalized: true,
       coverImage: getRandomInterviewCover(),
-      createdAt: serverTimestamp(),
+      createdAt: new Date().toISOString(),
     };
 
     await db.collection("interviews").add(interview);
