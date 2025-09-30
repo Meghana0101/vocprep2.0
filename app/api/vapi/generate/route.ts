@@ -5,8 +5,11 @@ import { db } from "@/firebase/admin";
 import { getRandomInterviewCover } from "@/lib/utils";
 
 export async function POST(request: Request) {
+  console.log("=== API CALLED ===");
+  console.log("Headers:", Object.fromEntries(request.headers.entries()));
+  
   const requestBody = await request.json();
-  console.log("Received webhook data:", requestBody);
+  console.log("Received webhook data:", JSON.stringify(requestBody, null, 2));
 
   // Extract userid from different possible locations
   const userid = requestBody.userid || 
