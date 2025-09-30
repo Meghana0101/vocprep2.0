@@ -79,8 +79,9 @@ const Agent = ({
       vapi.off("speech-start", onSpeechStart);
       vapi.off("speech-end", onSpeechEnd);
       vapi.off("error", onError);
+
     };
-  }, []);
+  }, [])
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -144,7 +145,7 @@ const Agent = ({
     setCallStatus(CallStatus.FINISHED);
     vapi.stop();
   };
-
+  const latestMessage = messages[messages.length - 1]?.content;  
   return (
     <>
       <div className="call-view">
