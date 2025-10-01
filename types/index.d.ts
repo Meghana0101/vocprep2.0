@@ -20,7 +20,7 @@ interface Interview {
   questions: string[];
   techstack: string[];
   createdAt: string;
-  userId: string;
+  userid: string;
   type: string;
   finalized: boolean;
 }
