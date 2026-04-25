@@ -5,18 +5,17 @@ import { db } from "@/firebase/admin";
 import { getRandomInterviewCover } from "@/lib/utils";
 
 export async function POST(request: Request) {
-  console.log("=== API CALLED ===");
-  console.log("Headers:", Object.fromEntries(request.headers.entries()));
-  
+  console.log("=== /api/vapi/generate called ===");
+
   const requestBody = await request.json();
   console.log("Received webhook data:", JSON.stringify(requestBody, null, 2));
 
-  // Extract userid from different possible locations
-  const userid = requestBody.userid || 
-                 requestBody.userId || 
-                 requestBody.user?.id || 
-                 requestBody.variables?.userid ||
-                 requestBody.variables?.userId;
+  const userid =
+    requestBody.userid ||
+    requestBody.userId ||
+    requestBody.user?.id ||
+    requestBody.variables?.userid ||
+    requestBody.variables?.userId;
 
   const { type, role, level, techstack, amount } = requestBody;
 
@@ -29,7 +28,7 @@ export async function POST(request: Request) {
 
   try {
     const { text: questions } = await generateText({
-      model: google("gemini-2.0-flash-001"),
+      model: google("gemini-2.5-flash"),
       prompt: `Prepare questions for a job interview.
         The job role is ${role}.
         The job experience level is ${level}.
@@ -40,15 +39,21 @@ export async function POST(request: Request) {
         The questions are going to be read by a voice assistant so do not use "/" or "*" or any other special characters which might break the voice assistant.
         Return the questions formatted like this:
         ["Question 1", "Question 2", "Question 3"]
-        
-        Thank you! <3
-    `,
+        Thank you! <3`,
     });
 
+    // let parsedQuestions: string[];
+    // try {
+    //   parsedQuestions = JSON.parse(questions);
+    // } catch {
+    //   const cleaned = questions.match(/\[[\s\S]*\]/)?.[0];
+    //   parsedQuestions = JSON.parse(cleaned || "[]");
+    // }
+
     const interview = {
-      role: role,
-      type: type,
-      level: level,
+      role,
+      type,
+      level,
       techstack: techstack.split(","),
       questions: JSON.parse(questions),
       userId: userid,
@@ -63,7 +68,7 @@ export async function POST(request: Request) {
     return Response.json({ success: true, interviewId: docRef.id }, { status: 200 });
   } catch (error) {
     console.error("Error:", error);
-    return Response.json({ success: false, error: error }, { status: 500 });
+    return Response.json({ success: false, error: String(error) }, { status: 500 });
   }
 }
 

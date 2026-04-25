@@ -9,3 +9,4 @@ export async function POST() {
     return NextResponse.json({ success: false, error: "Logout failed" }, { status: 500 });
   }
 }
+
